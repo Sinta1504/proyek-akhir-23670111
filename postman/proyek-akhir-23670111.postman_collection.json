@@ -1,0 +1,30 @@
+{
+  "info": {
+    "name": "Proyek Akhir TWS - 23670111",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost/TWS/proyek-akhir-23670111/server" },
+    { "key": "token", "value": "" },
+    { "key": "bukuId", "value": "1" },
+    { "key": "pinjamId", "value": "1" },
+    { "key": "userId", "value": "2" }
+  ],
+  "item": [
+    { "name": "01 Health Check", "request": { "method": "GET", "url": "{{baseUrl}}/health" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('200', () => pm.response.to.have.status(200));"] } }] },
+    { "name": "02 Login Admin", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"username\":\"admin\",\"password\":\"Admin123!\"}" }, "url": "{{baseUrl}}/auth/login" }, "event": [{ "listen": "test", "script": { "exec": ["const j = pm.response.json(); if (j.access_token) pm.collectionVariables.set('token', j.access_token);", "pm.test('200', () => pm.response.to.have.status(200));"] } }] },
+    { "name": "03 Auth Me Admin", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/auth/me" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('200', () => pm.response.to.have.status(200));"] } }] },
+    { "name": "04 Login Tanpa Token (401)", "request": { "method": "GET", "url": "{{baseUrl}}/auth/me" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('401', () => pm.response.to.have.status(401));"] } }] },
+    { "name": "05 Register Validasi Gagal", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"nama\":\"\",\"username\":\"a\",\"email\":\"salah\",\"password\":\"123\"}" }, "url": "{{baseUrl}}/auth/register" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('400/422', () => pm.expect([400,422]).to.include(pm.response.code));"] } }] },
+    { "name": "06 Get Users (Admin)", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/users" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('200', () => pm.response.to.have.status(200));"] } }] },
+    { "name": "07 Patch User Role", "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"role\":\"anggota\"}" }, "url": "{{baseUrl}}/users/{{userId}}/role" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('200/404', () => pm.expect([200,404]).to.include(pm.response.code));"] } }] },
+    { "name": "08 List Buku (Query)", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/buku?page=1&limit=10&sort=id" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('200', () => pm.response.to.have.status(200));"] } }] },
+    { "name": "09 Detail Buku", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/buku/{{bukuId}}" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('200/404', () => pm.expect([200,404]).to.include(pm.response.code));"] } }] },
+    { "name": "10 Create Buku", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"isbn\":\"978-602-99-01\",\"judul\":\"Uji Postman\",\"penulis\":\"Sinta\",\"tahun_terbit\":2026,\"stok\":5}" }, "url": "{{baseUrl}}/buku" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('201/409', () => pm.expect([201,409]).to.include(pm.response.code));"] } }] },
+    { "name": "11 Update Buku", "request": { "method": "PUT", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"stok\":8}" }, "url": "{{baseUrl}}/buku/{{bukuId}}" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('200/404', () => pm.expect([200,404]).to.include(pm.response.code));"] } }] },
+    { "name": "12 List Peminjaman", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/peminjaman?page=1&limit=10" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('200', () => pm.response.to.have.status(200));"] } }] },
+    { "name": "13 Create Peminjaman", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"buku_id\":1,\"tanggal_pinjam\":\"2026-12-29\",\"tanggal_jatuh_tempo\":\"2027-01-05\"}" }, "url": "{{baseUrl}}/peminjaman" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('201/400/404', () => pm.expect([201,400,404]).to.include(pm.response.code));"] } }] },
+    { "name": "14 Detail Peminjaman", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/peminjaman/{{pinjamId}}" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('200/404', () => pm.expect([200,404]).to.include(pm.response.code));"] } }] },
+    { "name": "15 Get Logs (Admin)", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/logs?page=1&limit=20" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('200', () => pm.response.to.have.status(200));"] } }] }
+  ]
+}

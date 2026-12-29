@@ -1,0 +1,50 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: tws_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: tws_perpustakaan
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./database:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  server:
+    image: php:8.3-apache
+    container_name: tws_api
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    volumes:
+      - ./server:/var/www/html
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: tws_perpustakaan
+      DB_USER: root
+      DB_PASS: root_password
+
+  client:
+    image: nginx:alpine
+    container_name: tws_client
+    restart: unless-stopped
+    ports:
+      - "8081:80"
+    volumes:
+      - ./client:/usr/share/nginx/html:ro
+    depends_on:
+      - server
+
+volumes:
+  db_data:

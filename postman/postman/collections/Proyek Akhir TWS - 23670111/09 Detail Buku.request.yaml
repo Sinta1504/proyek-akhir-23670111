@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{baseUrl}}/buku/{{bukuId}}"
+method: GET
+headers:
+  Authorization: Bearer {{token}}
+scripts:
+  - type: afterResponse
+    code: pm.test('200/404', () => pm.expect([200,404]).to.include(pm.response.code));
+    language: text/javascript
+order: 9000

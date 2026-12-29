@@ -1,0 +1,10 @@
+RewriteEngine On
+
+# Meneruskan header Authorization agar JWT terbaca oleh PHP
+RewriteCond %{HTTP:Authorization} ^(.*)
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+# Mengarahkan semua request ke index.php jika file/folder tidak ditemukan secara fisik
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ index.php [QSA,L] 

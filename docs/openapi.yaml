@@ -1,0 +1,199 @@
+openapi: 3.0.3
+info:
+  title: API Buku & Peminjaman (23670111)
+  version: 1.0.0
+  description: Dokumentasi REST API Proyek Akhir TWS untuk objek Buku dan Peminjaman.
+servers:
+  - url: http://localhost/TWS/proyek-akhir-23670111/server
+    description: Laragon Local Server
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    RegisterRequest:
+      type: object
+      required: [nama, username, email, password]
+      properties:
+        nama: { type: string, example: "Siti Rahma" }
+        username: { type: string, example: "siti23" }
+        email: { type: string, format: email, example: "siti@kampus.ac.id" }
+        password: { type: string, example: "Rahasia123!" }
+    LoginRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username: { type: string, example: "admin" }
+        password: { type: string, example: "Admin123!" }
+    BukuInput:
+      type: object
+      required: [isbn, judul, penulis, tahun_terbit, stok]
+      properties:
+        isbn: { type: string, example: "978-602-10-01" }
+        judul: { type: string, example: "Pemrograman Web Lanjutan" }
+        penulis: { type: string, example: "Sinta Nur Fiamanila Najwa" }
+        tahun_terbit: { type: integer, example: 2026 }
+        stok: { type: integer, example: 10 }
+    PeminjamanInput:
+      type: object
+      required: [buku_id, tanggal_pinjam, tanggal_jatuh_tempo]
+      properties:
+        buku_id: { type: integer, example: 1 }
+        tanggal_pinjam: { type: string, format: date, example: "2026-12-29" }
+        tanggal_jatuh_tempo: { type: string, format: date, example: "2027-01-05" }
+    ErrorResponse:
+      type: object
+      properties:
+        status: { type: string, example: "error" }
+        message: { type: string, example: "Akses ditolak." }
+paths:
+  /health:
+    get:
+      summary: Cek status layanan
+      responses:
+        "200": { description: Layanan aktif }
+  /auth/register:
+    post:
+      summary: Pendaftaran akun baru (role default terendah)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RegisterRequest" }
+      responses:
+        "201": { description: Akun dibuat tanpa mengembalikan password }
+        "409": { description: Username atau email sudah terdaftar }
+        "422": { description: Validasi gagal }
+  /auth/login:
+    post:
+      summary: Login dan terbitkan JWT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LoginRequest" }
+      responses:
+        "200": { description: Login berhasil }
+        "401": { description: Kredensial salah }
+        "429": { description: Terlalu banyak percobaan login }
+  /auth/me:
+    get:
+      summary: Profil pengguna aktif
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Data profil }
+        "401": { description: Token tidak valid/kedaluwarsa }
+  /users:
+    get:
+      summary: Daftar pengguna (khusus admin)
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Daftar user }
+        "403": { description: Ditolak }
+  /users/{id}/role:
+    patch:
+      summary: Ubah role pengguna (khusus admin)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200": { description: Role diperbarui }
+        "403": { description: Ditolak }
+        "404": { description: User tidak ditemukan }
+  /buku:
+    get:
+      summary: Daftar buku dengan paginasi, pencarian, dan urutan
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, default: 10 } }
+        - { name: q, in: query, schema: { type: string } }
+        - { name: sort, in: query, schema: { type: string } }
+      responses:
+        "200": { description: Daftar buku }
+    post:
+      summary: Tambah buku baru
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BukuInput" }
+      responses:
+        "201": { description: Buku dibuat }
+        "403": { description: Ditolak }
+  /buku/{id}:
+    get:
+      summary: Detail buku
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: Detail buku }
+        "404": { description: Tidak ditemukan }
+    put:
+      summary: Perbarui buku
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: Diperbarui }
+        "403": { description: Ditolak }
+    delete:
+      summary: Hapus buku
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: Dihapus }
+        "403": { description: Ditolak }
+  /peminjaman:
+    get:
+      summary: Daftar peminjaman (kepemilikan data untuk anggota)
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Daftar peminjaman }
+    post:
+      summary: Buat peminjaman baru
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PeminjamanInput" }
+      responses:
+        "201": { description: Peminjaman dibuat }
+  /peminjaman/{id}:
+    get:
+      summary: Detail peminjaman
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: Detail }
+        "403": { description: Bukan pemilik data }
+        "404": { description: Tidak ditemukan }
+    put:
+      summary: Perbarui status/pengembalian peminjaman
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: Diperbarui }
+        "403": { description: Bukan pemilik data }
+  /logs:
+    get:
+      summary: Riwayat log API (khusus admin)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: status, in: query, schema: { type: integer } }
+        - { name: username, in: query, schema: { type: string } }
+      responses:
+        "200": { description: Log API }
+        "403": { description: Ditolak }
