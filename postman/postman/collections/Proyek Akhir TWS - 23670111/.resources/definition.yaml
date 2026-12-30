@@ -1,8 +1,0 @@
-$kind: collection
-description: ""
-variables:
-  baseUrl: http://localhost/TWS/proyek-akhir-23670111/server
-  token: ""
-  bukuId: "1"
-  pinjamId: "1"
-  userId: "2"
